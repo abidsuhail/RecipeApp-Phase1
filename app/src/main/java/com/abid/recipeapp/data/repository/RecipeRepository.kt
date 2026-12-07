@@ -14,6 +14,7 @@ import com.abid.recipeapp.util.datamapper.toRecipeModel
 import com.abid.recipeapp.util.exception.InvalidRecipeIdException
 import com.abid.recipeapp.util.isLocalUri
 import com.abid.recipeapp.util.network.NetworkMonitor
+import com.abid.recipeapp.worker.SyncPendingWorkManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -21,10 +22,13 @@ import timber.log.Timber
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class RecipeRepository @Inject constructor(
     private val localDataSource: RecipeLocalDataSource,
     //private val remoteDataSource: RecipeGraphQLDataSource,
+    private val syncPendingWorkManager: SyncPendingWorkManager,
     private val remoteDataSource: RecipeFirebaseDataSource,
     private val networkMonitor: NetworkMonitor
 ) {
@@ -178,7 +182,11 @@ class RecipeRepository @Inject constructor(
             val isSuccess = remoteDataSource.saveRecipe(finalRecipe)
             if (isSuccess) {
                 localDataSource.markRecipeAsSynced(finalRecipe.id)
+            } else {
+                syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
             }
+        } else {
+            syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
         }
     }
 

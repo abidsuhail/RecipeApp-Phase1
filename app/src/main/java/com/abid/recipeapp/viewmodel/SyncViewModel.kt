@@ -6,13 +6,9 @@ import com.abid.recipeapp.data.repository.RecipeRepository
 import com.abid.recipeapp.util.network.NetworkMonitor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.supervisorScope
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -32,28 +28,28 @@ class SyncViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = networkMonitor.isConnected()
         )
-    
+
     init {
         observeConnectivityAndSync()
     }
 
 
     private fun observeConnectivityAndSync() {
-        viewModelScope.launch {
-            networkMonitor.observeConnectivity()
-                .filter { it }
-                .collect {
-                    Timber.e("Doing sync")
-                    supervisorScope {
-                        launch(handler + CoroutineName("SyncPendingFav")) {
-                            repository.syncPendingFavs()
+        /*        viewModelScope.launch {
+                    networkMonitor.observeConnectivity()
+                        .filter { it }
+                        .collect {
+                            Timber.e("Doing sync")
+                            supervisorScope {
+                                launch(handler + CoroutineName("SyncPendingFav")) {
+                                    repository.syncPendingFavs()
+                                }
+                                launch(handler + CoroutineName("SyncPendingRecipes")) {
+                                    repository.syncAllPendingRecipes()
+                                }
+                            }
                         }
-                        launch(handler + CoroutineName("SyncPendingRecipes")) {
-                            repository.syncAllPendingRecipes()
-                        }
-                    }
-                }
 
-        }
+                }*/
     }
 }
