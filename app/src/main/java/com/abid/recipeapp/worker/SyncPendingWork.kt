@@ -22,7 +22,7 @@ class SyncPendingWork @AssistedInject constructor(
             Result.success()
         } catch (e: Exception) {
             Timber.e("doWork => ${e.message}")
-            Result.failure()
+            Result.retry()
         }
     }
 }
