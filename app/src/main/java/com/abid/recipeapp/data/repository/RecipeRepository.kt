@@ -123,7 +123,11 @@ class RecipeRepository @Inject constructor(
         } else {
             localDataSource.saveFavLocally(recipeId)
         }
-        syncFavToRemoteAndLocal(recipeId)
+        if (networkMonitor.isConnected()) {
+            syncFavToRemoteAndLocal(recipeId)
+        } else {
+            syncPendingWorkManager.enqueueFavUpload(recipeId)
+        }
     }
 
     suspend fun syncPendingFavs() {

@@ -1,0 +1,33 @@
+package com.abid.recipeapp.worker
+
+import android.content.Context
+import androidx.hilt.work.HiltWorker
+import androidx.work.WorkerParameters
+import com.abid.recipeapp.data.repository.RecipeRepository
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+import timber.log.Timber
+
+@HiltWorker
+class SyncPendingFavsWork @AssistedInject constructor(
+    @Assisted appContext: Context,
+    @Assisted workerParams: WorkerParameters,
+    private val repository: RecipeRepository,
+) : MyWorkerBase(appContext, workerParams) {
+
+    companion object {
+        fun getMyWorkId(recipeId: String): String {
+            return "upload_fav_${recipeId}"
+        }
+    }
+
+    override suspend fun doWork(): Result {
+        return try {
+            repository.syncPendingFavs()
+            Result.success()
+        } catch (e: Exception) {
+            Timber.e("doWork => ${e.message}")
+            Result.retry()
+        }
+    }
+}

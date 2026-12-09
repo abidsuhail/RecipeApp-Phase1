@@ -7,7 +7,7 @@ import androidx.work.Constraints
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.abid.recipeapp.worker.SyncPendingWork
+import com.abid.recipeapp.worker.SyncPendingRecipesWork
 import com.cloudinary.android.MediaManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
@@ -54,7 +54,7 @@ class MyApp : Application(), Configuration.Provider {
 
     private fun startWork() {
         val workManager = WorkManager.getInstance(this)
-        val request = OneTimeWorkRequestBuilder<SyncPendingWork>()
+        val request = OneTimeWorkRequestBuilder<SyncPendingRecipesWork>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         workManager.enqueue(request)
