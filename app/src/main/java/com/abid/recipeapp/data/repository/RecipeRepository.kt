@@ -179,17 +179,6 @@ class RecipeRepository @Inject constructor(
             false
         )
         syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
-
-        /*        if (networkMonitor.isConnected()) {
-                    val isSuccess = remoteDataSource.saveRecipe(finalRecipe)
-                    if (isSuccess) {
-                        localDataSource.markRecipeAsSynced(finalRecipe.id)
-                    } else {
-                        syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
-                    }
-                } else {
-                    syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
-                }*/
     }
 
     suspend fun syncAllPendingRecipes() {
