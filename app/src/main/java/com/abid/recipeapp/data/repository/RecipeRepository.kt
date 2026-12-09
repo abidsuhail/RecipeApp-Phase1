@@ -13,7 +13,6 @@ import com.abid.recipeapp.data.remote.RecipeFirebaseDataSource
 import com.abid.recipeapp.util.datamapper.toRecipeModel
 import com.abid.recipeapp.util.exception.InvalidRecipeIdException
 import com.abid.recipeapp.util.isLocalUri
-import com.abid.recipeapp.util.network.NetworkMonitor
 import com.abid.recipeapp.worker.SyncPendingWorkManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -30,7 +29,7 @@ class RecipeRepository @Inject constructor(
     //private val remoteDataSource: RecipeGraphQLDataSource,
     private val syncPendingWorkManager: SyncPendingWorkManager,
     private val remoteDataSource: RecipeFirebaseDataSource,
-    private val networkMonitor: NetworkMonitor
+    //  private val networkMonitor: NetworkMonitor
 ) {
     fun getAllRecipes(): Flow<List<RecipeModel>> {
         return localDataSource.getLocalAllRecipesList()
@@ -157,23 +156,16 @@ class RecipeRepository @Inject constructor(
         return remoteImageUrl
     }
 
-    private suspend fun uploadImage(recipeId: String, imageUri: Uri): String {
+    private fun getLocalImageUri(recipeId: String, imageUri: Uri): String {
         val localImagePath = localDataSource.copyImageToInternalStorage(recipeId, imageUri)
-        try {
-            if (networkMonitor.isConnected()) {
-                return uploadImageToCloud(imageUri)
-            }
-        } catch (e: Exception) {
-            Timber.e("Image upload failed, using local path : $e")
-        }
         return localImagePath
     }
 
     suspend fun saveRecipe(recipeModel: CreateRecipeFormStateModel, imageUri: Uri) {
         val recipeId = recipeModel.id.ifBlank { generateNewRecipeId() }
-        val remoteUrlOrLocalPath = uploadImage(recipeId, imageUri)
+        val localImageUri = getLocalImageUri(recipeId, imageUri)
         val finalRecipe =
-            recipeModel.copy(id = recipeId, image = remoteUrlOrLocalPath).toRecipeModel()
+            recipeModel.copy(id = recipeId, image = localImageUri).toRecipeModel()
         localDataSource.saveRecipeToDb(
             finalRecipe,
             false
