@@ -123,11 +123,7 @@ class RecipeRepository @Inject constructor(
         } else {
             localDataSource.saveFavLocally(recipeId)
         }
-        if (networkMonitor.isConnected()) {
-            syncFavToRemoteAndLocal(recipeId)
-        } else {
-            syncPendingWorkManager.enqueueFavUpload(recipeId)
-        }
+        syncPendingWorkManager.enqueueFavUpload(recipeId)
     }
 
     suspend fun syncPendingFavs() {
@@ -182,16 +178,18 @@ class RecipeRepository @Inject constructor(
             finalRecipe,
             false
         )
-        if (networkMonitor.isConnected()) {
-            val isSuccess = remoteDataSource.saveRecipe(finalRecipe)
-            if (isSuccess) {
-                localDataSource.markRecipeAsSynced(finalRecipe.id)
-            } else {
-                syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
-            }
-        } else {
-            syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
-        }
+        syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
+
+        /*        if (networkMonitor.isConnected()) {
+                    val isSuccess = remoteDataSource.saveRecipe(finalRecipe)
+                    if (isSuccess) {
+                        localDataSource.markRecipeAsSynced(finalRecipe.id)
+                    } else {
+                        syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
+                    }
+                } else {
+                    syncPendingWorkManager.enqueueRecipeUpload(finalRecipe.id)
+                }*/
     }
 
     suspend fun syncAllPendingRecipes() {

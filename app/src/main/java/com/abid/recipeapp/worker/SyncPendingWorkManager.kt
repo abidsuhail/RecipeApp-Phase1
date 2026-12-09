@@ -28,7 +28,7 @@ class SyncPendingWorkManager @Inject constructor(
             .build()
         workManager.enqueueUniqueWork(workId, ExistingWorkPolicy.KEEP, request)
         workManager.getWorkInfoByIdLiveData(request.id).observeForever {
-            Timber.e("recipe work status = ${it?.state?.name}")
+            Timber.e("${T::class.java} recipe work status = ${it?.state?.name}")
         }
     }
 
