@@ -1,6 +1,7 @@
 package com.abid.recipeapp.worker
 
 import androidx.work.Constraints
+import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -22,7 +23,7 @@ class SyncPendingWorkManager @Inject constructor(
         enqueueWork<SyncPendingFavsWork>(SyncPendingFavsWork.getMyWorkId(recipeId))
     }
 
-    private inline fun <reified T : MyWorkerBase> enqueueWork(workId: String) {
+    private inline fun <reified T : CoroutineWorker> enqueueWork(workId: String) {
         val request = OneTimeWorkRequestBuilder<T>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
@@ -32,15 +33,15 @@ class SyncPendingWorkManager @Inject constructor(
         }
     }
 
-    private inline fun <reified T : MyWorkerBase> cancelWork(workId: String) {
+    private inline fun <reified T : CoroutineWorker> cancelWork(workId: String) {
         workManager.cancelUniqueWork(workId)
     }
 
     fun cancelRecipeWork(recipeId: String) {
-        cancelWork<SyncPendingRecipesWork>(recipeId)
+        cancelWork<SyncPendingRecipesWork>(SyncPendingRecipesWork.getMyWorkId(recipeId))
     }
 
     fun cancelFavWork(recipeId: String) {
-        cancelWork<SyncPendingFavsWork>(recipeId)
+        cancelWork<SyncPendingFavsWork>(SyncPendingFavsWork.getMyWorkId(recipeId))
     }
 }

@@ -2,6 +2,7 @@ package com.abid.recipeapp.worker
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
+import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.abid.recipeapp.data.repository.RecipeRepository
 import dagger.assisted.Assisted
@@ -13,7 +14,7 @@ class SyncPendingRecipesWork @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
     private val repository: RecipeRepository
-) : MyWorkerBase(appContext, workerParams) {
+) : CoroutineWorker(appContext, workerParams) {
 
     companion object {
         fun getMyWorkId(recipeId: String): String {
