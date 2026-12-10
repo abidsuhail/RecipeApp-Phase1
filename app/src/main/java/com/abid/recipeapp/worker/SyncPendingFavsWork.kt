@@ -10,15 +10,21 @@ import dagger.assisted.AssistedInject
 import timber.log.Timber
 
 @HiltWorker
-class SyncPendingWork @AssistedInject constructor(
+class SyncPendingFavsWork @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
-    private val repository: RecipeRepository
+    private val repository: RecipeRepository,
 ) : CoroutineWorker(appContext, workerParams) {
+
+    companion object {
+        fun getMyWorkId(recipeId: String): String {
+            return "upload_fav_${recipeId}"
+        }
+    }
+
     override suspend fun doWork(): Result {
         return try {
             repository.syncPendingFavs()
-            repository.syncAllPendingRecipes()
             Result.success()
         } catch (e: Exception) {
             Timber.e("doWork => ${e.message}")

@@ -1,6 +1,7 @@
 package com.abid.recipeapp.worker
 
 import androidx.work.Constraints
+import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
@@ -13,17 +14,34 @@ import javax.inject.Singleton
 class SyncPendingWorkManager @Inject constructor(
     private val workManager: WorkManager,
 ) {
+
     fun enqueueRecipeUpload(recipeId: String) {
-        val request = OneTimeWorkRequestBuilder<SyncPendingWork>()
+        enqueueWork<SyncPendingRecipesWork>(SyncPendingRecipesWork.getMyWorkId(recipeId))
+    }
+
+    fun enqueueFavUpload(recipeId: String) {
+        enqueueWork<SyncPendingFavsWork>(SyncPendingFavsWork.getMyWorkId(recipeId))
+    }
+
+    private inline fun <reified T : CoroutineWorker> enqueueWork(workId: String) {
+        val request = OneTimeWorkRequestBuilder<T>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        workManager.enqueueUniqueWork("upload_recipe_${recipeId}", ExistingWorkPolicy.KEEP, request)
+        workManager.enqueueUniqueWork(workId, ExistingWorkPolicy.KEEP, request)
         workManager.getWorkInfoByIdLiveData(request.id).observeForever {
-            Timber.e("work status = ${it?.state?.name}")
+            Timber.e("${T::class.java} recipe work status = ${it?.state?.name}")
         }
     }
 
+    private inline fun <reified T : CoroutineWorker> cancelWork(workId: String) {
+        workManager.cancelUniqueWork(workId)
+    }
+
     fun cancelRecipeWork(recipeId: String) {
-        workManager.cancelUniqueWork("upload_recipe_${recipeId}")
+        cancelWork<SyncPendingRecipesWork>(SyncPendingRecipesWork.getMyWorkId(recipeId))
+    }
+
+    fun cancelFavWork(recipeId: String) {
+        cancelWork<SyncPendingFavsWork>(SyncPendingFavsWork.getMyWorkId(recipeId))
     }
 }
